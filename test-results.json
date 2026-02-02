@@ -1,0 +1,41 @@
+[
+  {
+    "property": {
+      "address": "6300 S SYRACUSE WAY",
+      "county": "Arapahoe County, CO",
+      "name": "arapahoe-commercial"
+    },
+    "found": false,
+    "owner": null,
+    "foreclosure": null,
+    "transactionCount": 0,
+    "screenshots": [],
+    "error": "No results found"
+  },
+  {
+    "property": {
+      "address": "1234 MAIN ST",
+      "county": "Denver County, CO",
+      "name": "denver-test"
+    },
+    "found": false,
+    "owner": null,
+    "foreclosure": null,
+    "transactionCount": 0,
+    "screenshots": [],
+    "error": "No results found"
+  },
+  {
+    "property": {
+      "address": "100 JEFFERSON COUNTY PKWY",
+      "county": "Jefferson County, CO",
+      "name": "jefferson-test"
+    },
+    "found": false,
+    "owner": null,
+    "foreclosure": null,
+    "transactionCount": 0,
+    "screenshots": [],
+    "error": "No results found"
+  }
+]
