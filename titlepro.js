@@ -58,20 +58,22 @@ const SEL = {
   searchResults: 'text=Search Results',
   resultRow: 'table tr:has(input[type="radio"])',
   resultRadio: 'input[type="radio"]',
-  
-  // Property popup (on map)
-  propertyPopup: '.leaflet-popup, [class*="popup"]:has-text("Owner")',
-  getNowButton: 'button:has-text("Get Now"), a:has-text("Get Now")',
-  subjectPropertyLink: 'text=Subject Property',
-  batchButton: 'button:has-text("Batch")',
 
-  // Recently ordered modal
+  // Property popup (on map) - DEBUGGED SELECTORS
+  propertyPopup: '.leaflet-popup, [class*="popup"]:has-text("Owner")',
+  getNowButton: '#buyNow',  // CORRECT: id=buyNow, text is "Get Now"
+  batchButton: '#purchaseReport',  // CORRECT: id=purchaseReport
+  subjectPropertyLink: 'text=Subject Property',
+
+  // Recently ordered modal - DEBUGGED SELECTORS
   recentlyOrderedModal: 'text=Recently Ordered Reports',
   viewOrderLink: 'a:has-text("View Order")',
   continueOrderButton: 'button:has-text("CONTINUE WITH ORDER")',
   cancelOrderButton: 'button:has-text("CANCEL ORDER")',
-  reorderYes: 'input[type="radio"]:near(:text("Yes"))',
-  reorderNo: 'input[type="radio"]:near(:text("No"))',
+
+  // Comparables modal
+  comparablesModal: 'text=Comparables Properties',
+  comparablesContinue: 'button:has-text("CONTINUE")',
 
   // Document order modal
   docOrderModal: 'text=New document image order',
@@ -143,7 +145,11 @@ class TitleProAutomation {
 
   async screenshot(name) {
     const filepath = path.join(this.config.screenshotPath, `${name}.png`);
-    await this.page.screenshot({ path: filepath, fullPage: false });
+    try {
+      await this.page.screenshot({ path: filepath, fullPage: false, timeout: 10000 });
+    } catch (e) {
+      console.log(`  (screenshot ${name} failed)`);
+    }
     return filepath;
   }
 
@@ -298,70 +304,96 @@ class TitleProAutomation {
   async getReport() {
     console.log('\n📍 Step 4: Get property report');
 
-    // Look for property popup with "Get Now" button
+    // Click the Get Now button (#buyNow) in the left panel
     try {
       await this.page.waitForSelector(SEL.getNowButton, { timeout: 5000 });
       await this.page.click(SEL.getNowButton);
-      this.log('Clicked Get Now on popup');
+      this.log('Clicked Get Now (#buyNow)');
       await this.page.waitForLoadState('networkidle');
       await this.page.waitForTimeout(2000);
     } catch {
-      // Try Subject Property link
+      // Fallback: try text-based selector
       try {
-        await this.page.click(SEL.subjectPropertyLink);
-        this.log('Clicked Subject Property link');
+        await this.page.click('button:has-text("Get Now")');
+        this.log('Clicked Get Now (text selector)');
+        await this.page.waitForLoadState('networkidle');
+        await this.page.waitForTimeout(2000);
       } catch {
-        this.log('No Get Now or Subject Property found');
+        this.log('No Get Now button found');
       }
     }
 
-    // Handle "Comparables Properties" modal (dismiss with CONTINUE)
-    try {
-      await this.page.waitForSelector('text=Comparables Properties', { timeout: 3000 });
-      this.log('Comparables modal detected');
-      await this.page.click('button:has-text("CONTINUE")');
-      this.log('Dismissed comparables modal');
-      await this.page.waitForLoadState('networkidle');
-      await this.page.waitForTimeout(1500);
-    } catch {
-      // No comparables modal, continue
-    }
+    await this.screenshot('06a-after-get-now');
 
-    // Escape any remaining modals
-    await this.page.keyboard.press('Escape');
-    await this.page.waitForTimeout(500);
-
-    // Handle "Recently Ordered" modal
-    try {
-      const modal = await this.page.waitForSelector(SEL.recentlyOrderedModal, { timeout: 3000 });
-      if (modal) {
-        this.log('Recently ordered modal appeared');
-
-        // Check for View Order link
-        const viewOrder = await this.page.$(SEL.viewOrderLink);
-        if (viewOrder) {
-          await viewOrder.click();
-          this.log('Clicked View Order for existing report');
-          await this.page.waitForLoadState('networkidle');
-          await this.screenshot('06-view-existing-order');
-          console.log('  ✓ Viewing existing report');
-          return true;
-        }
-
-        // Otherwise cancel and order new
-        const cancelBtn = await this.page.$(SEL.cancelOrderButton);
-        if (cancelBtn) {
-          await cancelBtn.click();
-          this.log('Cancelled to order new report');
-        }
-      }
-    } catch {
-      // No modal, continue
-    }
+    // Handle modals in sequence
+    await this.handleModals();
 
     await this.screenshot('06-report-page');
     console.log('  ✓ Report loaded');
     return true;
+  }
+
+  async handleModals() {
+    // Handle "Comparables Properties" modal
+    try {
+      const compText = await this.page.$('text=Comparables Properties');
+      if (compText) {
+        this.log('Comparables modal detected');
+        await this.page.click('button:has-text("CONTINUE")');
+        this.log('Clicked CONTINUE');
+        await this.page.waitForLoadState('networkidle');
+        await this.page.waitForTimeout(1500);
+      }
+    } catch {}
+
+    // Handle "Recently Ordered" modal - Navigate to Orders page to view report
+    try {
+      const recentText = await this.page.$('text=Recently Ordered Reports');
+      if (recentText) {
+        this.log('Recently Ordered modal detected');
+        await this.screenshot('06b-recently-ordered-modal');
+
+        // Click CANCEL ORDER first to dismiss modal
+        try {
+          await this.page.click('button:has-text("CANCEL ORDER")', { timeout: 3000 });
+          this.log('Dismissed modal');
+          await this.page.waitForTimeout(500);
+        } catch {}
+
+        // Navigate to Orders/History page to view report
+        this.log('Navigating to Orders page...');
+        await this.page.goto('https://www.titlepro247.com/Orders');
+        await this.page.waitForLoadState('networkidle');
+        await this.page.waitForTimeout(2000);
+        await this.screenshot('06c-orders-page');
+
+        // Find and click "View Report" for our property
+        try {
+          // Wait for table to load
+          await this.page.waitForSelector('table', { timeout: 5000 });
+
+          // Find all View Report links
+          const viewReportLinks = await this.page.$$('a:text("View Report")');
+          this.log(`Found ${viewReportLinks.length} View Report links`);
+
+          if (viewReportLinks.length > 0) {
+            // Click the first one (most recent order)
+            await viewReportLinks[0].click();
+            this.log('Clicked View Report');
+            await this.page.waitForLoadState('networkidle');
+            await this.page.waitForTimeout(3000);
+            await this.screenshot('06d-property-profile');
+            return;
+          }
+        } catch (e) {
+          this.log(`View Report click failed: ${e.message}`);
+        }
+      }
+    } catch {}
+
+    // Escape any remaining modals
+    await this.page.keyboard.press('Escape');
+    await this.page.waitForTimeout(500);
   }
 
   // ---------------------------------------------------------------------------

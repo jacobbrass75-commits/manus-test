@@ -1,0 +1,65 @@
+{
+  "property": {
+    "address": "347 JESSUP ST APT 1",
+    "city": "BRIGHTON",
+    "state": "CO",
+    "zip": "80601",
+    "county": "ADAMS",
+    "apn": "R0004249"
+  },
+  "owner": {
+    "name": "MONGES REMODELING INC",
+    "type": "LLC",
+    "acquisition_method": "Foreclosure Sale",
+    "acquisition_date": "2025-10-28"
+  },
+  "foreclosure": {
+    "status": "Completed",
+    "sale_date": "2025-10-28",
+    "sale_doc": "2025000063350",
+    "prior_owner": "DAVIS, RICHARD C",
+    "servicer": "LAKEVIEW LOAN SERVICING LLC"
+  },
+  "loan_history": {
+    "defaulted_loan": {
+      "amount": "$366,800",
+      "type": "Conventional",
+      "date": "2020-10-09",
+      "doc": "2020000103248",
+      "borrower": "DAVIS, RICHARD C"
+    },
+    "assignment": {
+      "date": "2025-03-31",
+      "doc": "2025000016810",
+      "to": "LAKEVIEW LOAN SERVICING LLC"
+    }
+  },
+  "chain_of_title": [
+    {"date": "2025-10-28", "type": "Foreclosure Sale", "to": "MONGES REMODELING INC"},
+    {"date": "2025-03-31", "type": "Assignment of Mortgage", "note": "Pre-foreclosure servicer transfer"},
+    {"date": "2022-07-06", "type": "Intra-family Transfer", "to": "RICHARD C DAVIS REVOCABLE TRUST"},
+    {"date": "2020-10-09", "type": "Mortgage", "amount": "$366,800", "to": "DAVIS, RICHARD C"},
+    {"date": "2019-02-07", "type": "Warranty Deed", "amount": "$499,000", "to": "DAVIS, RICHARD C", "from": "RCL INVESTMENTS INC"},
+    {"date": "2018-02-01", "type": "Warranty Deed", "amount": "$425,000", "to": "RCL INVESTMENTS INC", "from": "WOLTMAN, FOY J"}
+  ],
+  "transaction_count": 18,
+  "date_range": "1996-2025",
+  "key_documents_to_order": [
+    "2025000063350",
+    "2025000016810",
+    "2020000103248"
+  ],
+  "analysis": {
+    "foreclosure_completed": true,
+    "new_owner_is_llc": true,
+    "property_likely_investor_owned": true,
+    "notes": [
+      "Foreclosure completed 10/28/2025 - MONGES REMODELING INC acquired",
+      "Prior owner DAVIS, RICHARD C defaulted on $366,800 conventional loan",
+      "Property passed through RCL INVESTMENTS INC (investor) in 2019",
+      "Multiple ownership transfers in recent years indicates investment property"
+    ]
+  },
+  "research_date": "2026-02-02",
+  "source": "TitlePro247 via Manus API"
+}
